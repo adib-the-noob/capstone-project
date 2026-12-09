@@ -36,7 +36,7 @@ gcc -std=c99 -Wall -Wextra -o library_management.exe src\admin.c src\audit.c src
 
 **Code::Blocks:** create an empty Console C project, add every `.c` and `.h` file from `src/`, then click **Build and Run**.
 
-To delete the compiled program: `make clean`.
+To delete the compiled program and the test program: `make clean`.
 
 ---
 
@@ -53,7 +53,46 @@ On the first run the program shows `[INFO] ... not found. Initializing defaults.
 
 ---
 
-## 4. Default Accounts
+## 4. Run Tests
+
+Unit tests live in `tests/test_main.c`. They check the helper functions (text matching, ID validation, date arithmetic), the book/member lookups, the Student/Faculty loan rules and the overdue check. They use their own sample data in memory and **do not touch** your `.dat` files.
+
+Open a terminal in the project folder.
+
+**With make:**
+```bash
+make test            # Linux / macOS
+mingw32-make test    # Windows (MinGW)
+```
+
+**Without make, Linux / macOS / Git Bash:**
+```bash
+gcc -std=c99 -Wall -Wextra -o run_tests tests/test_main.c $(ls src/*.c | grep -v main.c)
+./run_tests
+```
+
+**Without make, Windows PowerShell / CMD:**
+```powershell
+gcc -std=c99 -Wall -Wextra -o run_tests.exe tests\test_main.c src\admin.c src\audit.c src\auth.c src\catalog.c src\circulation.c src\patron.c src\store.c src\utils.c
+.\run_tests.exe
+```
+
+`src/main.c` is left out because the test file has its own `main()`.
+
+**Expected output:**
+```
+Running Library Management System tests...
+43 checks, 0 failed
+ALL TESTS PASSED
+```
+
+A failing check prints its file, line and condition, for example `FAIL tests/test_main.c:57: b - a == 14`, and the program exits with code `1` (code `0` when everything passes), so it can be used in CI.
+
+To add a test, write a `static void test_xxx(void)` function that uses `CHECK(condition)`, then call it from `main()` in `tests/test_main.c`.
+
+---
+
+## 5. Default Accounts
 
 | Role | User ID / Username | Password / PIN |
 |---|---|---|
@@ -68,7 +107,7 @@ User IDs are not case-sensitive (`stu101` works). PINs and the admin login are c
 
 ---
 
-## 5. Library Rules
+## 6. Library Rules
 
 | Rule | Student | Faculty |
 |---|---|---|
@@ -90,7 +129,7 @@ Dates are always written as **DD-MM-YYYY**, for example `03-12-2026`.
 
 ---
 
-## 6. Using the System
+## 7. Using the System
 
 Every menu works the same way: type the number of an option and press **Enter**. At most prompts, typing **`0`** cancels or goes back.
 
@@ -104,7 +143,7 @@ Always leave with **0. Exit System**. All records are saved on exit, and also af
 
 ---
 
-### 6.1 Student / Faculty (Patron) Menu
+### 7.1 Student / Faculty (Patron) Menu
 
 Log in with your **User ID** and **PIN**.
 
@@ -132,7 +171,7 @@ Enter Book ID to Borrow (e.g. BK101) (or '0' to Cancel): BK103
 
 ---
 
-### 6.2 Librarian / Admin Dashboard
+### 7.2 Librarian / Admin Dashboard
 
 Log in with username `admin` and password `admin123`.
 
@@ -155,7 +194,7 @@ Log in with username `admin` and password `admin123`.
 
 ---
 
-## 7. Typical Workflow (Demo Script)
+## 8. Typical Workflow (Demo Script)
 
 1. **Admin** logs in → `2` → `1` registers student `STU103` with PIN `4444`.
 2. **Admin** → `1` → `1` adds book `BK107`.
@@ -166,7 +205,7 @@ Log in with username `admin` and password `admin123`.
 
 ---
 
-## 8. Data Files
+## 9. Data Files
 
 | File | Contents | Format |
 |---|---|---|
@@ -181,12 +220,14 @@ Log in with username `admin` and password `admin123`.
 
 ---
 
-## 9. Project Structure
+## 10. Project Structure
 
 ```
 Codes/
 ├── Makefile
 ├── README.md
+├── tests/
+│   └── test_main.c     Unit tests (run with `make test`)
 └── src/
     ├── main.c          Main menu / program entry
     ├── types.h         Record structs and configuration (limits, fine rate)
@@ -204,12 +245,13 @@ Codes/
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 | Problem | Solution |
 |---|---|
 | `gcc: command not found` | Install MinGW or Code::Blocks, or add `...\CodeBlocks\MinGW\bin` to your PATH. |
-| `make: command not found` on Windows | Use `mingw32-make`, or the plain `gcc` command in Section 2. |
+| `make: command not found` on Windows | Use `mingw32-make`, or the plain `gcc` commands in Section 2 (build) and Section 4 (tests). |
+| `multiple definition of 'main'` when building tests | Leave `src/main.c` out of the test build command (see Section 4). |
 | My books or members disappeared | You ran the program from a different folder. Run it from the folder that contains the `.dat` files. |
 | `[WARNING] ... corrupted or in an old format` | The file came from an older version or was damaged. A clean file is created automatically. |
 | Login fails for a member | Check the PIN, and ask the admin whether the account is **Suspended** (Admin → 2 → 3). |
